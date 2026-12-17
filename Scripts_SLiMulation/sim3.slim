@@ -1,0 +1,56 @@
+// Keywords: 
+
+initialize() {
+	
+	// m1 mutation type: neutral
+	initializeMutationType("m1", 0.5, "f", 0.0);
+	initializeMutationType("m2", 0.5, "f", 0.01);
+	
+	// g1 genomic element type
+	initializeGenomicElementType("g1", c(m1,m2), c(26333,1));
+
+	// initialise each chromosome in turn, increasing rho as we go
+	initializeChromosome(1, 5e6);
+	initializeGenomicElement(g1, 0, 5e6-1);
+	initializeMutationRate(4.31e-9);
+	initializeRecombinationRate(1e-8);
+	
+	initializeChromosome(2, 5e6);
+	initializeGenomicElement(g1, 0, 5e6-1);
+	initializeMutationRate(4.31e-9);
+	initializeRecombinationRate(1e-7);
+	
+	initializeChromosome(3, 5e6);
+	initializeGenomicElement(g1, 0, 5e6-1);
+	initializeMutationRate(4.31e-9);
+	initializeRecombinationRate(1e-6);
+	
+	initializeChromosome(4, 5e6);
+	initializeGenomicElement(g1, 0, 5e6-1);
+	initializeMutationRate(4.31e-9);
+	initializeRecombinationRate(1e-5);
+}
+
+// create a population of 5000 individuals
+1 early() {
+	sim.addSubpop("p1", 5000);
+
+	log = community.createLogFile(paste0("sim3_rep",REP,"_N",N,"_log.txt"), logInterval=100);
+	log.addCycle();
+	log.addCustomColumn("Pi_1", "calcPi(p1.haplosomesForChromosomes(1));");
+	log.addCustomColumn("Pi_2", "calcPi(p1.haplosomesForChromosomes(2));");
+	log.addCustomColumn("Pi_3", "calcPi(p1.haplosomesForChromosomes(3));");
+	log.addCustomColumn("Pi_4", "calcPi(p1.haplosomesForChromosomes(4));");
+}
+
+// at 50000 generations, reduce to 500
+50000 early() { p1.setSubpopulationSize(N); }
+
+// For this set, reduce selection to 0 after bottleneck
+// So we can observe the decay of the correlation due to drift alone
+50000:60000 mutationEffect(m2) { return 1.0; }
+
+// output all mutations at end as frequencies
+60000 late() {
+sim.outputFixedMutations();
+}

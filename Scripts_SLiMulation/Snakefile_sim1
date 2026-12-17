@@ -1,0 +1,34 @@
+import numpy as np
+selcoefs = [0.001, 0.002, 0.01, 0.02]
+nreps = np.arange(500)
+
+# Force scientific notation for all values
+def fmt_sci(x):
+    # Always scientific notation, no switch to decimal
+    return "{:.0e}".format(float(x))
+
+# Reformat all strings to harmonise with what SLiM does
+selcoefs_fmt = [fmt_sci(x) for x in selcoefs]
+
+# Define results pattern
+sim_results_pattern = "sim1_rep{rep}_S{selcoef}_log.txt"
+
+# Expand results patterm
+sim_results = expand(sim_results_pattern, 
+                     selcoef=selcoefs_fmt,
+		     rep=nreps)
+
+rule all:
+  input:
+    sim_results
+
+# For now, we have removed the substitution output
+# In future, I may reconstitute it in order to track the contribution of new substitutions to the pi~rho relationship
+rule sims:
+  input:
+  output:
+    sim_results_pattern
+  shell:
+    """
+    slim -d S={wildcards.selcoef} -d REP={wildcards.rep} sim.slim &>/dev/null
+    """

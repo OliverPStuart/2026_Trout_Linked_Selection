@@ -1,0 +1,27 @@
+import numpy as np
+
+nreps = np.arange(100)
+nn = [5000, 2500, 1000, 500, 250, 100]
+
+# Define results pattern
+sim_results_pattern = "sim2_rep{rep}_N{n}_log.txt"
+
+# Expand results patterm
+sim_results = expand(sim_results_pattern, 
+                     n=nn,
+		     rep=nreps)
+
+rule all:
+  input:
+    sim_results
+
+# For now, we have removed the substitution output
+# In future, I may reconstitute it in order to track the contribution of new substitutions to the pi~rho relationship
+rule sims:
+  input:
+  output:
+    sim_results_pattern
+  shell:
+    """
+    slim -d N={wildcards.n} -d REP={wildcards.rep} sim.slim &>/dev/null
+    """
